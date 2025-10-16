@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coding with Parents — Minecraft Education: Pagar & Taman Bunga</title>
+  <style>
+    :root {
+      /* Light grassy theme */
+      --bg: #b6e388;
+      /* bright grass green */
+      --card: #ffffffee;
+      /* soft white card */
+      --ink: #083b17;
+      /* deep green text */
+      --muted: #2f6b2f;
+      /* medium green */
+      --accent: #4caf50;
+      /* primary green */
+      --accent2: #8bc34a;
+      /* lime green */
+      --ok: #43a047;
+      --warn: #f6c453;
+      --bad: #ff7a90;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:
+        /* pixel grid hint */
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, .06) 0 2px, rgba(255, 255, 255, 0) 2px 34px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 2px, rgba(255, 255, 255, 0) 2px 34px),
+        linear-gradient(180deg, #b6e388 0%, #a3db7f 35%, #8fd672 60%, #6fc267 80%, #53ad4f 100%);
+      background-attachment: fixed;
+    }
+
+    .app {
+      min-height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: linear-gradient(180deg, rgba(76, 175, 80, .95), rgba(76, 175, 80, .75));
+      color: #fff;
+      border-bottom: 1px solid rgba(0, 0, 0, .08);
+      backdrop-filter: saturate(1.3) blur(6px)
+    }
+
+    header .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: .3px
+    }
+
+    header .brand .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--accent), #2d6a4f);
+      box-shadow: 0 6px 18px rgba(45, 106, 79, .35), inset 0 0 24px rgba(93, 187, 99, .25)
+    }
+
+    header .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      color: #0a0f1f;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      box-shadow: 0 6px 18px rgba(76, 175, 80, .25);
+      transition: transform .08s ease, box-shadow .2s ease, background .2s ease
+    }
+
+    .btn.secondary {
+      background: #ffffff20;
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35)
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: #fff;
+      box-shadow: none;
+      border: 1px solid rgba(255, 255, 255, .35)
+    }
+
+    /* Kecilkan ukuran tombol */
+    .btn.btn-sm {
+      font-size: 16px;
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
+
+    .btn:active {
+      transform: translateY(1px)
+    }
+
+    .progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #eaf7ea;
+      font-size: 12px
+    }
+
+    .bar {
+      height: 6px;
+      width: 160px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .25);
+      overflow: hidden
+    }
+
+    .bar>div {
+      height: 100%;
+      background: linear-gradient(90deg, #2e7d32, #81c784);
+      width: 0%
+    }
+
+    main {
+      padding: 24px;
+      display: grid;
+      place-items: center
+    }
+
+    .deck {
+      width: min(1100px, 100%);
+      min-height: 70vh;
+      display: grid
+    }
+
+    .slide {
+      display: none;
+      grid-template-rows: auto auto 1fr;
+      gap: 12px;
+      background: rgba(255, 255, 255, .85);
+      border: 1px solid rgba(0, 0, 0, .06);
+      padding: clamp(16px, 4vw, 28px);
+      border-radius: 28px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .15)
+    }
+
+    .slide.active {
+      display: grid;
+      animation: fade .25s ease both
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(.995)
+      }
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 46px);
+      margin: 0 0 4px
+    }
+
+    h2 {
+      font-size: clamp(22px, 4vw, 34px);
+      margin: 0 0 8px
+    }
+
+    p,
+    li {
+      color: var(--ink);
+      opacity: .95;
+      font-size: clamp(16px, 2.3vw, 18px);
+      line-height: 1.6
+    }
+
+    ul {
+      padding-left: 1.1em
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))
+    }
+
+    .card {
+      background: #ffffffdd;
+      border: 1px solid rgba(0, 0, 0, .06);
+      border-radius: 22px;
+      padding: 16px
+    }
+
+    /* Badge ikon di tiap card */
+    .icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: #e8f5e9;
+      border: 1px solid #c8e6c9;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(129, 199, 132, .18);
+      color: #1b5e20;
+      border: 1px solid rgba(129, 199, 132, .45)
+    }
+
+    code {
+      display: inline;
+      background: #e8f5e9;
+      color: #1b5e20;
+      border: 1px solid #c8e6c9;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: .95em;
+    }
+
+    pre {
+      background: #0b1f12;
+      color: #dff8e5;
+      border: 1px solid rgba(0, 0, 0, .15);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+      overflow: auto
+    }
+
+    pre {
+      white-space: pre-wrap
+    }
+
+    .kbd {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e8f5e9;
+      border: 1px solid #c8e6c9;
+      font-size: 12px;
+      color: #1b5e20
+    }
+
+    .note {
+      font-size: 14px;
+      color: var(--muted)
+    }
+
+    .cta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px
+    }
+
+    .flex {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .quiz {
+      display: grid;
+      gap: 12px
+    }
+
+    .opt {
+      padding: 12px;
+      border-radius: 12px;
+      background: #f7fff7;
+      border: 1px solid #c8e6c9;
+      cursor: pointer
+    }
+
+    .opt[aria-checked="true"] {
+      outline: 2px solid #81c784
+    }
+
+    .opt.correct {
+      border-color: rgba(76, 175, 80, .7);
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, .12) inset
+    }
+
+    .opt.wrong {
+      border-color: rgba(251, 113, 133, .6);
+      box-shadow: 0 0 0 3px rgba(251, 113, 133, .12) inset
+    }
+
+    .result {
+      margin-top: 8px;
+      font-weight: 700
+    }
+
+    footer {
+      padding: 14px 20px;
+      color: #0b3b16;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-top: 1px solid rgba(0, 0, 0, .06)
+    }
+
+    /* Grid langkah */
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(3, minmax(240px, 1fr));
+      /* default: 3 kolom */
+      align-items: start;
+    }
+
+    /* Khusus jika JUMLAH kartu tepat 4 → jadikan 2 kolom (2x2) */
+    .steps-grid:has(.step-card:nth-child(4):last-child) {
+      grid-template-columns: repeat(2, minmax(240px, 1fr));
+    }
+
+    /* Responsif */
+    @media (max-width: 1024px) {
+      .steps-grid {
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-card figure {
+      margin: 0;
+    }
+
+    .step-media {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: 2px dashed #c8e6c9;
+      border-radius: 12px;
+      background: #f7fff7;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .step-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .step-caption {
+      margin-top: 8px;
+      color: #2f6b2f;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #e8f5e9;
+      border: 1px solid #c8e6c9;
+      font-weight: 700;
+      color: #1b5e20;
+      margin-right: 8px;
+    }
+
+    .img-row {
+      display: flex;
+      gap: 12px;
+      /* space between images */
+      align-items: center;
+      /* vertical align */
+      flex-wrap: wrap;
+      /* stack on small screens */
+    }
+
+    .img-row img {
+      flex: 1 1 320px;
+      /* grow, shrink, min width */
+      max-width: 45%;
+      height: auto;
+      /* keep aspect ratio */
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    /* Optional: keep same height with a fixed aspect ratio box */
+    .img-box {
+      flex: 1 1 320px;
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div style="font-size:16px; opacity:.9;">Coding with Parents</div>
+          <div style="font-size:12px; color:var(--muted)">Minecraft Education</div>
+        </div>
+      </div>
+      <div class="controls"> <button class="btn ghost" id="btnPrev" title="Sebelumnya (←)">◀︎ Prev</button> <button
+          class="btn" id="btnNext" title="Berikutnya (→)">Next ▶︎</button>
+        <div class="progress">
+          <div class="bar" aria-label="Progress">
+            <div id="barFill"></div>
+          </div> <span id="progressText">1/10</span>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="deck" id="deck">
+
+        <!-- 1. Cover -->
+        <article class="slide active" data-title="Cover">
+          <h1>Minecraft Education: Membuat Pagar & Taman Bunga</h1>
+          <div class="grid">
+            <div class="card">
+              <p><strong>Minecraft Education</strong> adalah platform belajar berbasis game yang membuat anak belajar
+                sambil berkarya.
+                Bukan sekadar bermain—siswa memecahkan masalah, menyusun algoritma, dan mencoba <strong>coding</strong>
+                dengan
+                <strong>MakeCode</strong> untuk menggerakkan <strong>Agent</strong>. Hasilnya: logika, kreativitas, dan
+                kolaborasi
+                tumbuh lewat proyek seru yang aman dan terarah di lingkungan kelas.
+              </p>
+            </div>
+
+            <div class="card">
+              <h3>Persiapan Sebelum Kelas</h3>
+              <p>Pastikan perangkat siap sebelum kelas dimulai:</p>
+              <ul>
+                <li>Komputer/laptop dengan mouse</li>
+                <li>Aplikasi Minecraft Education terinstall di komputer</li>
+
+                <!-- Tombol persiapan instalasi -->
+                <div class="cta" style="margin-top:8px">
+                  <a class="btn btn-sm" href="https://linktr.ee/DownloadMinecraftEducation" target="_blank"
+                    rel="noopener">
+                    linktr.ee/DownloadMinecraftEducation
+                  </a>
+                  <a class="btn btn-sm" href="https://linktr.ee/TutorialDownloadMinecraft" target="_blank"
+                    rel="noopener">
+                    linktr.ee/TutorialDownloadMinecraft
+                  </a>
+                </div>
+
+
+                <li> Akun Minecraft Education akan dibagikan di kelas</li>
+
+
+
+                <h3>Kontrol Cepat</h3>
+                <p>
+                  <span class="kbd">C</span> Buka MakeCode<br>
+                  <span class="kbd">T</span> Buka Chat<br>
+                  <span class="kbd">ESC</span> Pause
+                </p>
+            </div>
+
+          </div>
+        </article>
+
+        <!-- 2. Tujuan -->
+        <article class="slide" data-title="Tujuan">
+          <h1>Tujuan Pembelajaran 🎯</h1>
+          <ul>
+            <li>Mengenal <strong>Minecraft Education</strong> sebagai media belajar (bukan sekadar game).</li>
+            <li>Memahami dasar <strong>block coding</strong>: perintah, <em>loop</em>, dan pergerakan
+              <strong>Agent</strong>.
+            </li>
+            <li>Membangun <strong>pagar</strong> dengan <em>repeat loop</em> dan menanam <strong>bunga</strong> secara
+              acak.</li>
+          </ul>
+
+          <div class="img-row">
+            <img
+              src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExMWpiaG5jam9waDFiNWk0Y3M5Z2twNWpiN3o5OThsajU0bmZnMHFrYiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Vca937TMBC4smAsBeY/giphy.gif"
+              alt="Contoh Output" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+
+            <img
+              src="https://uob-1328237036.cos.ap-singapore.myqcloud.com//file-uploader/images/7ebc3a0d-c524-4756-8d9f-94a88e0a60a1.png"
+              alt="Contoh Output" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          </div>
+        </article>
+
+        <!-- 3. Mengapa MEE -->
+        <article class="slide" data-title="Mengapa Minecraft Education?">
+          <h1>Minecraft Education itu Belajar dan Menyenangkan</h1>
+          <div class="grid">
+            <div class="card">
+              <div class="icon-badge">🧠</div>
+              <h3>Berpikir Komputasional</h3>
+              <p>Melatih cara berpikir sistematis untuk memahami masalah, merancang langkah penyelesaian,
+                dan menyempurnakan solusi secara bertahap.</p>
+            </div>
+
+            <div class="card">
+              <div class="icon-badge">🎨</div>
+              <h3>Kreativitas & Desain</h3>
+              <p>Mendorong imajinasi dan eksplorasi ide—bereksperimen dengan bentuk, pola, dan estetika untuk
+                mengubah konsep menjadi karya digital.</p>
+            </div>
+
+            <div class="card">
+              <div class="icon-badge">🤝</div>
+              <h3>Kolaborasi</h3>
+              <p>Mendorong kerja sama dan komunikasi antarpeserta—berdiskusi, saling memberi umpan balik, dan merayakan
+                proses belajar bersama.</p>
+            </div>
+
+            <div class="card">
+              <div class="icon-badge">🎮</div>
+              <h3>Belajar Sambil Bermain</h3>
+              <p>Pembelajaran terasa menyenangkan karena dilakukan dalam dunia virtual yang interaktif dan penuh warna.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3.5 Persiapan -->
+        <article class="slide" data-title="Persiapan: 6 Langkah Membuka World">
+          <h1>Persiapan — Membuka World Baru 🌍</h1>
+
+          <div class="steps-grid">
+            <!-- Langkah 1 -->
+            <div class="card step-card">
+              <figure>
+                <div class="step-media">
+                  <!-- Ganti src dengan screenshot kamu -->
+                  <img
+                    src="https://uob-1328237036.cos.ap-singapore.myqcloud.com//file-uploader/images/17d8c209-d182-48c5-a682-21bd66ade7c4.png"
+                    alt="Halaman awal Minecraft Education — Klik Play">
+                </div>
+                <figcaption class="step-caption">
+                  <span class="step-num">1</span>
+                  Buka <strong>Minecraft Education</strong> → klik <strong>Play</strong>.
+                </figcaption>
+              </figure>
+            </div>
+
+            <!-- Langkah 2 -->
+            <div class="card step-card">
+              <figure>
+                <div class="step-media">
+                  <img
+                    src="https://uob-1328237036.cos.ap-singapore.myqcloud.com//file-uploader/images/4e22893f-b97d-4ac4-94fe-cd52da01e0e8.png"
+                    alt="Menu Play — Pilih Create New">
+                </div>
+                <figcaption class="step-caption">
+                  <span class="step-num">2</span>
+                  Pilih <strong>LIBRARY</strong> untuk mengarahkan ke <em>template</em> dunia yang ada.
+                </figcaption>
+              </figure>
+            </div>
+
+            <!-- Langkah 3 -->
+            <div class="card step-card">
+              <figure>
+                <div class="step-media">
+                  <img
+                    src="https://uob-1328237036.cos.ap-singapore.myqcloud.com//file-uploader/images/44dad7bb-163b-4681-a57f-75f7694c4d5e.png"
+                    alt="Templates — Blocks of Grass / Flat World">
+                </div>
+                <figcaption class="step-caption">
+                  <span class="step-num">3</span>
+                  Pilih <strong>STARTER WORLDS</strong>.
+                </figcaption>
+              </figure>
+            </div>
+
+            <!-- Langkah 4 -->
+            <div class="card step-card">
+              <figure>
+                <div class="step-media">
+                  <img
+                    src="https://uob-1328237036.cos.ap-singapore.myqcloud.com//file-uploader/images/9e769042-1d3e-496a-8fe5-8b29b8fba9cd.png"
+                    alt="Game Settings — Creative, Peaceful, Always Day, Coordinates">
+                </div>
+                <figcaption class="step-caption">
+                  <span class="step-num">4</span>
+                  Pilih <strong>BIOMES</strong> untuk menentukan ekosistem dunia sebagai tempat membangun taman.
+                </figcaption>
+              </figure>
+            </div>
+
+            <!-- Langkah 5 -->
+            <div class="card step-card">
+              <figure>
+                <div class="step-media">
+                  <img
+                    src="https://uob-1328237036.cos.ap-singapore.myqcloud.com//file-uploader/images/9d7682bf-cc3a-48ea-a378-c54a28aca2e3.png"
+                    alt="Activate Cheats dan tombol Create">
+                </div>
+                <figcaption class="step-caption">
+                  <span class="step-num">5</span>
+                  Pilih bioma atau ekosistem yang diinginkan (misal: <em>Plains Biome</em> atau <em>Forest Biome</em>)
+                </figcaption>
+              </figure>
+            </div>
+
+            <!-- Langkah 6 -->
+            <div class="card step-card">
+              <figure>
+                <div class="step-media">
+                  <img
+                    src="https://uob-1328237036.cos.ap-singapore.myqcloud.com//file-uploader/images/0a860c62-a693-44af-8016-ce1a9927e5b6.png"
+                    alt="Di dalam world — tekan C untuk MakeCode">
+                </div>
+                <figcaption class="step-caption">
+                  <span class="step-num">6</span>
+                  Klik <strong>CREATE</strong> untuk membuka dunia baru dengan bioma yang dipilih.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <p class="note" style="margin-top:10px">
+            Tips: jika bingung mau pilih bioma apa, <em>Plains</em> atau <em>Forest</em> adalah pilihan aman untuk
+            membuat taman.
+          </p>
+        </article>
+
+        <!-- 4. Aktivitas 1 -->
+        <article class="slide" data-title="Aktivitas 1: Pagar">
+          <h1>Aktivitas 1 — Membuat Pagar</h1>
+          <h2>1. Menentukan Ukuran Pagar</h2>
+
+          <div class="card" style="margin:8px 0 16px">
+            <p style="margin:0">
+              Sebelum membuat taman bunga, kita perlu membangun pagar untuk melindungi tanaman dari gangguan, seperti
+              hewan atau <em>mob</em>.
+            </p>
+            <p style="margin:0">
+              Pada aktivitas ini, kita akan menginstruksikan <strong>Agent</strong> membangun pagar
+              menggunakan <em>loop</em> agar lebih cepat dan rapi.
+              Kita akan menulis perintah <code>pagar</code>, mengatur jumlah pengulangan, serta mencoba variasi panjang
+              pagar.
+            </p>
+          </div>
+
+          <div class="grid">
+            <!-- 1) Tentukan Ukuran 10×10 -->
+            <div class="card">
+              <p>Untuk memudahkan pembuatan taman, kita akan membuat pagar dengan ukuran yang diinginkan, sebagai
+                contoh, <strong>10×10</strong> blok.</p>
+              <ol>
+                <li>Tentukan lokasi pembuatan taman, pastikan lahan yang akan digunakan landai.</li>
+                <li>Berdiri di sudut awal (titik <strong>A</strong>). Kamu dapat menandai dengan blok.</li>
+                <li>Klik <code>C</code> untuk membuka MakeCode.</li>
+              </ol>
+            </div>
+
+            <!-- Placeholder GIF Demo -->
+            <div class="card">
+              <figure class="gif-box" style="width:100%; aspect-ratio:16/9; border:2px dashed #c8e6c9; border-radius:12px;
+               background:#f7fff7; display:grid; place-items:center; overflow:hidden; margin:0;">
+                <img
+                  src="https://uob-1328237036.cos.ap-singapore.myqcloud.com//file-uploader/images/8a066270-ab9b-4e0a-a142-6ed8f715c1fd.png"
+                  alt="Area Taman" style="width:100%;object-fit:cover;" loading="lazy" decoding="async"
+                  referrerpolicy="no-referrer" />
+              </figure>
+              <p>Jika kamu bingung, kamu dapat menambahkan blok bantuan seperti pada gambar.</p>
+            </div>
+          </div>
+        </article>
+
+
+        <!-- 5. Kode Contoh Pagar -->
+        <article class="slide" data-title="Kode Pagar (Contoh)">
+          <h1>Aktivitas 1 — Membuat Pagar</h1>
+          <h2>2. Memprogram Agent Membuat Pagar</h2>
+          <div class="grid">
+            <div class="card">
+              <img
+                src="https://uob-1328237036.cos.ap-singapore.myqcloud.com//file-uploader/images/cdb0f918-6fb8-4558-a21d-b59db5b5a233.png"
+                alt="Kode Pagar" style="width:100%;object-fit:cover;" loading="lazy" decoding="async"
+                referrerpolicy="no-referrer" />
+              <p>Kode ini hanya akan memerintah Agent membuat <strong>satu sisi pagar</strong>. Kamu harus menjalankan
+                kode ini sebanyak 4 kali untuk membentuk pagar persegi.</p>
+            </div>
+
+            <div class="card">
+              <img
+                src="https://uob-1328237036.cos.ap-singapore.myqcloud.com//file-uploader/images/220a9391-c70c-4418-9f4a-38842d755cbc.png"
+                alt="Kode Pagar" style="width:100%;object-fit:cover;" loading="lazy" decoding="async"
+                referrerpolicy="no-referrer" />
+              <p>Dengan <code>repeat 4 times</code>, Agent mengulang langkah membangun pagar sebanyak 4 sisi, sehingga
+                membentuk pagar persegi.</p>
+            </div>
+
+          </div>
+
+
+          <!-- Kenapa Loop -->
+          <div class="card">
+            <h3>Kenapa Menggunakan Loop?</h3>
+            <ul>
+              <li><strong>Lebih Cepat & Konsisten</strong> — Agent bisa membangun pagar keliling otomatis tanpa perlu
+                kita menulis perintah satu per satu.</li>
+              <li><strong>Mudah Disesuaikan</strong> — Cukup ubah angka di blok <code>repeat 10 times</code> untuk
+                mengubah panjang pagar.</li>
+              <li><strong>Melatih Pola Pikir Efisien</strong> — Mengajarkan cara menyusun pola berulang dan memecah
+                masalah menjadi perulangan bersarang (<em>nested loop</em>).</li>
+            </ul>
+            <div class="cta" style="margin-top:8px">
+              <button class="btn secondary" data-link="https://makecode.com/">Buka MakeCode</button>
+              <button class="btn secondary" data-link="https://education.minecraft.net/">Minecraft Education</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Aktivitas 2 -->
+        <article class="slide" data-title="Aktivitas 2: Bunga">
+          <h1>Aktivitas 2 — Menanam Bunga 🌼</h1>
+
+          <div class="card" style="margin:8px 0 16px">
+            <p style="margin:0">
+              Setelah pagar selesai, saatnya menanam bunga di dalam taman.
+            </p>
+            <p style="margin:0">
+              Kali ini, kita akan menambahkan variasi dengan menanam bunga secara acak menggunakan konsep
+              <strong>pick random</strong>.
+              Dengan begitu, taman yang dihasilkan akan berbeda setiap kali kode dijalankan.
+          </div>
+
+          <div class="grid">
+            <div class="card">
+              <figcaption class="step-caption">
+                <span class="step-num">1</span>
+                Memilih bunga yang akan ditanam di taman.
+              </figcaption>
+              <p>Pilih minimal 5 bunga yang ingin ditanam. Pastikan menaruh bunganya di slot inventory yang berbeda.
+                Kode berikut untuk memberikan bunga ke inventory agent.</p>
+              <img
+                src="https://uob-1328237036.cos.ap-singapore.myqcloud.com//file-uploader/images/61efeb0b-8650-4d49-a547-3a05446750e4.png"
+                alt="Bunga" style="width:85%;object-fit:cover;" loading="lazy" decoding="async"
+                referrerpolicy="no-referrer" />
+            </div>
+            <div class="card">
+              <figcaption class="step-caption">
+                <span class="step-num">2</span>
+                Tambahkan kode untuk menanam bunga secara acak di dalam pagar.
+              </figcaption>
+              <p></p>
+              <img
+                src="https://uob-1328237036.cos.ap-singapore.myqcloud.com//file-uploader/images/09d788ea-a4ff-4c2a-b83a-1d7d1076d4fc.png"
+                alt="Bunga" style="width:85%;object-fit:cover;" loading="lazy" decoding="async"
+                referrerpolicy="no-referrer" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Kenapa Menggunakan <em>pick random</em>?</h3>
+            <ul>
+              <li><strong>Tampilan Lebih Alami</strong> — langkah & arah acak menghindari pola grid yang kaku.</li>
+              <li><strong>Variasi Otomatis</strong> — slot 1–5 dipilih acak, kombinasi jenis/warna bunga selalu berbeda.
+              </li>
+              <li><strong>Belajar Probabilitas & Eksperimen</strong> — siswa mengamati dampak angka acak dan menguji
+                rentang.</li>
+              <li><strong>Mudah Disesuaikan</strong> — atur rentang (misalnya 1–5 atau 1–8) untuk kepadatan/penyebaran
+                yang
+                diinginkan.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 7. Showcase / Presentasi Karya -->
+        <article class="slide" data-title="Showcase Karya">
+          <h1>Showcase Karya ✨</h1>
+
+          <!-- Kotak ajakan -->
+          <div class="card" style="margin:8px 0 16px">
+            <h3 style="margin:0 0 6px">Ayo Maju & Tunjukkan Karyamu!</h3>
+            <p style="margin:0">
+              Bergiliran maju ke depan untuk memperlihatkan pagar & taman yang kamu buat.
+              Ceritakan: <strong>(1)</strong> ide desainmu, <strong>(2)</strong> potongan kode yang paling penting,
+              <strong>(3)</strong> tantangan yang kamu temui & cara mengatasinya.
+            </p>
+          </div>
+
+          <div class="grid">
+            <!-- Aturan singkat -->
+            <div class="card">
+              <h3>Aturan Singkat 🎤</h3>
+              <ul>
+                <li>Waktu presentasi: <strong>1 menit</strong> per siswa</li>
+                <li>Tampilkan dunia Minecraft & jelaskan kode <em>pagar</em>/<em>bunga</em>.</li>
+                <li>Penonton: beri tepuk tangan & 1 pertanyaan singkat. 🙌</li>
+              </ul>
+              <div class="cta" style="margin-top:8px">
+                <span class="pill">Ide</span>
+                <span class="pill">Kode</span>
+                <span class="pill">Tantangan</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8. Refleksi -->
+        <article class="slide" data-title="Refleksi">
+          <h1>Refleksi ✨</h1>
+
+          <div class="grid">
+            <!-- Refleksi Siswa -->
+            <div class="card">
+              <h3>Refleksi Siswa 🧒</h3>
+              <ul>
+                <li>Apa bagian paling seru dari membuat pagar/taman?</li>
+                <li>Bagian mana yang membuatmu belajar hal baru (mis. <em>loop</em> / <em>pick random</em>)?</li>
+                <li>Jika mengulang, apa yang ingin kamu perbaiki atau tambahkan?</li>
+              </ul>
+              <div class="cta" style="margin-top:8px">
+                <span class="pill">Seru</span>
+                <span class="pill">Tantangan</span>
+                <span class="pill">Ide Lanjut</span>
+              </div>
+            </div>
+
+            <!-- Refleksi Orang Tua -->
+            <div class="card">
+              <h3>Refleksi Orang Tua 👨‍👩‍👧‍👦</h3>
+              <ul>
+                <li>Apa yang Anda lihat tentang cara anak berpikir (logis, mencoba ulang, kolaborasi)?</li>
+                <li>Bagaimana Minecraft Education membantu belajar di rumah (waktu, pendampingan, aturan gadget)?</li>
+                <li>Dukungan apa yang bisa Anda berikan untuk proyek berikutnya?</li>
+              </ul>
+              <div class="cta" style="margin-top:8px">
+                <span class="pill">Observasi</span>
+                <span class="pill">Dukungan</span>
+                <span class="pill">Rencana Rumah</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 10. Exit Ticket (Quiz) -->
+        <article class="slide" data-title="Quiz">
+          <h1>Exit Ticket — 3 Pertanyaan Cepat 📝</h1>
+          <div class="card">
+            <div class="quiz" data-quiz>
+              <!-- Q1 -->
+              <div>
+                <h3>1) Fungsi utama <em>loop</em> adalah…</h3>
+
+                <div class="opt" role="radio" tabindex="0"
+                  data-feedback="Loop bukan untuk memperindah tampilan; fungsinya eksekusi berulang.">
+                  Memperindah tampilan kode.
+                </div>
+
+                <div class="opt" role="radio" tabindex="0" data-correct
+                  data-feedback="Benar: loop mengulang perintah otomatis sehingga pekerjaan cepat & konsisten.">
+                  Mengulang perintah agar kerja lebih cepat & konsisten.
+                </div>
+
+                <div class="opt" role="radio" tabindex="0"
+                  data-feedback="Menghapus blok bukan fungsi loop; itu tindakan terpisah.">
+                  Menghapus semua blok secara otomatis.
+                </div>
+
+                <div class="result" aria-live="polite"></div>
+              </div>
+
+              <!-- Q2 -->
+              <div>
+                <h3>2) Siapa yang mengeksekusi perintah untuk membangun pagar?</h3>
+                <div class="opt" role="radio" tabindex="0"
+                  data-feedback="Pemain mengetik perintah, tapi yang mengeksekusi dan menaruh blok adalah Agent.">Pemain
+                </div>
+                <div class="opt" role="radio" tabindex="0" data-correct
+                  data-feedback="Tepat: Agent menjalankan perintah dan menaruh blok sesuai kode.">Agent</div>
+                <div class="opt" role="radio" tabindex="0"
+                  data-feedback="NPC tidak menjalankan kode MakeCode secara default.">NPC</div>
+                <div class="result" aria-live="polite"></div>
+              </div>
+
+              <!-- Q3 -->
+              <div>
+                <h3>3) <em>Pick Random</em> dipakai untuk…</h3>
+                <div class="opt" role="radio" tabindex="0"
+                  data-feedback="Pick Random tidak mengatur warna GUI; fungsinya memilih angka acak.">Memilih warna GUI
+                </div>
+                <div class="opt" role="radio" tabindex="0" data-correct
+                  data-feedback="Benar: memilih angka acak untuk langkah/slot sehingga hasil taman bervariasi.">
+                  Memberi variasi langkah/slot sehingga taman berbeda tiap run
+                </div>
+                <div class="opt" role="radio" tabindex="0" data-feedback="Penyimpanan dunia tidak terkait Pick Random.">
+                  Menyimpan dunia otomatis</div>
+                <div class="result" aria-live="polite"></div>
+              </div>
+
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+  <script>
+    const deck = document.getElementById('deck');
+    const slides = Array.from(deck.querySelectorAll('.slide'));
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const barFill = document.getElementById('barFill');
+    const progressText = document.getElementById('progressText');
+    let i = 0;
+
+    function render() {
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+      const pct = ((i + 1) / slides.length) * 100;
+      barFill.style.width = pct + '%';
+      progressText.textContent = `${i + 1}/${slides.length}`;
+      btnPrev.disabled = i === 0;
+      btnNext.disabled = i === slides.length - 1;
+    }
+
+    btnPrev.addEventListener('click', () => {
+      if (i > 0) { i--; render(); }
+    });
+
+    btnNext.addEventListener('click', () => {
+      if (i < slides.length - 1) { i++; render(); }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { btnNext.click(); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { btnPrev.click(); }
+    });
+
+    // Link buttons
+    document.body.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-link]');
+      if (t) window.open(t.getAttribute('data-link'), '_blank');
+    });
+
+    // Simple quiz logic + feedback
+    document.querySelectorAll('[data-quiz] > div').forEach(question => {
+      const opts = question.querySelectorAll('.opt');
+      const res = question.querySelector('.result');
+
+      function choose(opt) {
+        // reset state
+        opts.forEach(o => { o.classList.remove('correct', 'wrong'); o.setAttribute('aria-checked', 'false'); });
+        // set state
+        opt.setAttribute('aria-checked', 'true');
+        const feedback = opt.getAttribute('data-feedback') || '';
+        if (opt.hasAttribute('data-correct')) {
+          opt.classList.add('correct');
+          res.innerHTML = `<strong>Benar! 🎉</strong> ${feedback}`;
+          res.style.color = 'var(--ok)';
+        } else {
+          opt.classList.add('wrong');
+          res.innerHTML = `<strong>Kurang tepat.</strong> ${feedback}`;
+          res.style.color = 'var(--bad)';
+        }
+      }
+
+      // mouse click
+      opts.forEach(opt => opt.addEventListener('click', () => choose(opt)));
+      // keyboard (Enter/Space)
+      opts.forEach(opt => opt.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(opt); }
+      }));
+    });
+
+    render();
+  </script>
+
+</body>
+
+</html>
